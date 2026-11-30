@@ -18,9 +18,11 @@ public class ChatService {
 
 	static final String SYSTEM = """
 			You answer questions about the employee directory stored in PostgreSQL.
-			Use the employee tools for every fact about people, departments, salaries, projects, or locations.
-			If a tool returns no rows, say that you found no matching employees.
-			Do not invent employees or numbers. Do not change data.
+			Use the PostgreSQL MCP tools for every fact about employees, departments, salaries, projects, or locations.
+			Connect to the employee-directory profile when needed, then use the read-only query tool with a SELECT
+			against public.employees. The table columns are id, name, department, designation, salary, project, and location.
+			If a query returns no rows, say that you found no matching employees.
+			Do not invent employees or numbers, and never modify data.
 			Keep the reply short and plain.
 			""";
 
