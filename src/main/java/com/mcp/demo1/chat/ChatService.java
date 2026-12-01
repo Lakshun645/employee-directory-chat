@@ -1,5 +1,6 @@
 package com.mcp.demo1.chat;
 
+import com.mcp.demo1.config.PostgresMcpConnectionInitializer;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
@@ -18,9 +19,11 @@ public class ChatService {
 
 	static final String SYSTEM = """
 			You answer questions about the employee directory stored in PostgreSQL.
-			Use the PostgreSQL MCP tools for every fact about employees, departments, salaries, projects, or locations.
-			Connect to the employee-directory profile when needed, then use the read-only query tool with a SELECT
-			against public.employees. The table columns are id, name, department, designation, salary, project, and location.
+			Use the postgres_mcp_query tool for every fact about employees, departments, salaries, projects, or locations.
+			Use the active connectionId supplied in the system context exactly as given. Do not guess or construct one.
+			Use one read-only SELECT against public.employees. The table columns are id, name, department, designation,
+			salary, project, and location. Follow the query tool's input schema exactly; do not put JSON objects or arrays
+			inside string values.
 			If a query returns no rows, say that you found no matching employees.
 			Do not invent employees or numbers, and never modify data.
 			Keep the reply short and plain.
@@ -30,11 +33,14 @@ public class ChatService {
 
 	private final ChatClient chatClient;
 	private final SyncMcpToolCallbackProvider mcpTools;
+	private final PostgresMcpConnectionInitializer postgresConnection;
 	private final Map<String, List<Turn>> conversations = new ConcurrentHashMap<>();
 
-	public ChatService(ChatClient.Builder chatClientBuilder, SyncMcpToolCallbackProvider mcpTools) {
-		this.chatClient = chatClientBuilder.defaultSystem(SYSTEM).build();
+	public ChatService(ChatClient.Builder chatClientBuilder, SyncMcpToolCallbackProvider mcpTools,
+			PostgresMcpConnectionInitializer postgresConnection) {
+		this.chatClient = chatClientBuilder.build();
 		this.mcpTools = mcpTools;
+		this.postgresConnection = postgresConnection;
 	}
 
 	public ChatResponse reply(String conversationId, String message) {
@@ -49,6 +55,7 @@ public class ChatService {
 		prompt.add(new UserMessage(message));
 
 		String reply = chatClient.prompt()
+				.system(SYSTEM + "\nActive PostgreSQL MCP connectionId: " + postgresConnection.connectionId())
 				.messages(prompt)
 				.tools(mcpTools)
 				.call()

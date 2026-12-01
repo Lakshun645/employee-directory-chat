@@ -10,8 +10,6 @@ import java.util.Set;
 public class PostgresMcpToolFilter {
 
 	private static final Set<String> ALLOWED_TOOLS = Set.of(
-			"postgres_mcp_list_connection_profiles",
-			"postgres_mcp_connect",
 			"postgres_mcp_query");
 
 	@Bean

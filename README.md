@@ -1,6 +1,6 @@
 # Employee Directory Chat
 
-This demo lets users ask questions about the `public.employees` table. Spring AI sends the question to Ollama and exposes a PostgreSQL MCP server's read-only tools to the model. The MCP server runs as a local child process over standard input/output; the Spring Boot app does not implement database queries itself.
+This demo lets users ask questions about the `public.employees` table. Spring AI sends the question to Ollama and exposes a PostgreSQL MCP server's read-only query tool to the model. The Spring Boot app connects to the saved PostgreSQL MCP profile at startup and passes the returned connection ID to Ollama, so the model only needs to generate a query. The MCP server runs as a local child process over standard input/output; the Spring Boot app does not implement database queries itself.
 
 ## Prerequisites
 
